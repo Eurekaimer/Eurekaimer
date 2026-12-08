@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="20" role="img" aria-label="virt-manager: VM manager">
+  <title>virt-manager: VM manager</title>
+  <g shape-rendering="crispEdges">
+    <rect width="83" height="20" fill="#555"/>
+    <rect x="83" width="81" height="20" fill="#2b6cb0"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
+    <text x="415" y="140" transform="scale(.1)" fill="#fff" textLength="730">virt-manager</text>
+    <text x="1235" y="140" transform="scale(.1)" fill="#fff" textLength="710">VM manager</text>
+  </g>
+</svg>

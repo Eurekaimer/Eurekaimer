@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="20" role="img" aria-label="Proton: compatibility layer">
+  <title>Proton: compatibility layer</title>
+  <g shape-rendering="crispEdges">
+    <rect width="47" height="20" fill="#555"/>
+    <rect x="47" width="113" height="20" fill="#66c0f4"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
+    <text x="235" y="140" transform="scale(.1)" fill="#fff" textLength="370">Proton</text>
+    <text x="1035" y="140" transform="scale(.1)" fill="#fff" textLength="1030">compatibility layer</text>
+  </g>
+</svg>

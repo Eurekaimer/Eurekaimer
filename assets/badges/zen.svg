@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="105" height="20" role="img" aria-label="Zen: browser">
+  <title>Zen: browser</title>
+  <g shape-rendering="crispEdges">
+    <rect width="50" height="20" fill="#555"/>
+    <rect x="50" width="55" height="20" fill="#2f7d8c"/>
+  </g>
+  <g transform="translate(5, 3) scale(0.583333)">
+    <path fill="#ffffff" d="M24 12c0 6.627-5.373 12-12 12S0 18.627 0 12 5.373 0 12 0s12 5.373 12 12zm-12 9.846c5.438 0 9.846-4.408 9.846-9.846S17.438 2.154 12 2.154 2.154 6.562 2.154 12 6.562 21.846 12 21.846zM20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zm-8 6.462a6.462 6.462 0 1 0 0-12.924 6.462 6.462 0 0 0 0 12.924zm0-1.847a4.615 4.615 0 1 0 0-9.23 4.615 4.615 0 0 0 0 9.23zM15.692 12a3.692 3.692 0 1 1-7.384 0 3.692 3.692 0 0 1 7.384 0z"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
+    <text x="335" y="140" transform="scale(.1)" fill="#fff" textLength="230">Zen</text>
+    <text x="775" y="140" transform="scale(.1)" fill="#fff" textLength="450">browser</text>
+  </g>
+</svg>

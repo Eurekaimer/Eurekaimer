@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="20" role="img" aria-label="noctalia: Wayland shell">
+  <title>noctalia: Wayland shell</title>
+  <g shape-rendering="crispEdges">
+    <rect width="53" height="20" fill="#555"/>
+    <rect x="53" width="87" height="20" fill="#5a6788"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
+    <text x="265" y="140" transform="scale(.1)" fill="#fff" textLength="430">noctalia</text>
+    <text x="965" y="140" transform="scale(.1)" fill="#fff" textLength="770">Wayland shell</text>
+  </g>
+</svg>

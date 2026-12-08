@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="134" height="20" role="img" aria-label="ChatGPT: AI assistant">
+  <title>ChatGPT: AI assistant</title>
+  <g shape-rendering="crispEdges">
+    <rect width="59" height="20" fill="#555"/>
+    <rect x="59" width="75" height="20" fill="#10a37f"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
+    <text x="295" y="140" transform="scale(.1)" fill="#fff" textLength="490">ChatGPT</text>
+    <text x="965" y="140" transform="scale(.1)" fill="#fff" textLength="650">AI assistant</text>
+  </g>
+</svg>

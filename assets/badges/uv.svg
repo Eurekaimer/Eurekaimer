@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="193" height="20" role="img" aria-label="uv: Python package manager">
+  <title>uv: Python package manager</title>
+  <g shape-rendering="crispEdges">
+    <rect width="42" height="20" fill="#555"/>
+    <rect x="42" width="151" height="20" fill="#de5fe9"/>
+  </g>
+  <g transform="translate(5, 3) scale(0.583333)">
+    <path fill="#ffffff" d="m0 .1058.0504 11.9496.0403 9.5597c.0055 1.3199 1.08 2.3854 2.4 2.3798l9.5596-.0403 5.9749-.0252.6075-.0026c1.316-.0056 2.3799-1.0963 2.3799-2.4123h1.0946v2.3894L24 23.9042 23.8992.005 12.9056.0513l.0463 9.5245v5.9637h-1.9583L11.04 9.584 10.9936.0594Z"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
+    <text x="295" y="140" transform="scale(.1)" fill="#fff" textLength="150">uv</text>
+    <text x="1175" y="140" transform="scale(.1)" fill="#fff" textLength="1410">Python package manager</text>
+  </g>
+</svg>

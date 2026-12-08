@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="114" height="20" role="img" aria-label="yazi: file manager">
+  <title>yazi: file manager</title>
+  <g shape-rendering="crispEdges">
+    <rect width="33" height="20" fill="#555"/>
+    <rect x="33" width="81" height="20" fill="#f59e0b"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
+    <text x="165" y="140" transform="scale(.1)" fill="#fff" textLength="230">yazi</text>
+    <text x="735" y="140" transform="scale(.1)" fill="#fff" textLength="710">file manager</text>
+  </g>
+</svg>
