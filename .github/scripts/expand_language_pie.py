@@ -15,7 +15,8 @@ import xml.etree.ElementTree as ET
 
 SVG_NS = "http://www.w3.org/2000/svg"
 GRAPHQL_URL = "https://api.github.com/graphql"
-EXCLUDED_LANGUAGES = {"Astro", "CSS", "Markdown"}
+EXCLUDED_LANGUAGES = {"Astro", "CSS", "HTML", "JavaScript", "Less", "Markdown", "SCSS"}
+TOP_LANGUAGES = 12
 FALLBACK_COLORS = (
     "#0969da",
     "#8250df",
@@ -27,15 +28,6 @@ FALLBACK_COLORS = (
     "#116329",
 )
 
-# Eurekaimer/CS61B is a private course repo, so it never appears in the public
-# contribution feed. Seed its contribution counts so the unfinished repo still
-# shows in the pie chart. Unit MUST match the feed: GitHub counts commits in the
-# last 365 days (same window as contributionsCollection), NOT bytes. Snapshot
-# 2026-09-07: 12 Eurekaimer-authored commits on origin/master → all in the
-# Java-dominant repo. Update when CS61B grows.
-CS61B_LANGUAGE_SEED = [
-    {"language": "Java", "color": "#b07219", "contributions": 12},
-]
 
 ET.register_namespace("", SVG_NS)
 
@@ -65,29 +57,10 @@ def filter_languages(languages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
-def fetch_languages(token: str, username: str) -> list[dict[str, Any]]:
-    query = """
-        query($login: String!) {
-          user(login: $login) {
-            contributionsCollection {
-              commitContributionsByRepository(maxRepositories: 100) {
-                repository {
-                  primaryLanguage {
-                    name
-                    color
-                  }
-                }
-                contributions {
-                  totalCount
-                }
-              }
-            }
-          }
-        }
-    """
+def graphql(token: str, query: str, variables: dict[str, Any]) -> dict[str, Any]:
     request = Request(
         GRAPHQL_URL,
-        data=json.dumps({"query": query, "variables": {"login": username}}).encode(),
+        data=json.dumps({"query": query, "variables": variables}).encode(),
         headers={
             "Authorization": f"bearer {token}",
             "Content-Type": "application/json",
@@ -95,36 +68,71 @@ def fetch_languages(token: str, username: str) -> list[dict[str, Any]]:
         },
         method="POST",
     )
-    with urlopen(request, timeout=30) as response:
+    with urlopen(request, timeout=60) as response:
         payload = json.load(response)
     if payload.get("errors"):
         raise RuntimeError(payload["errors"][0]["message"])
+    return payload["data"]
 
-    repositories = payload["data"]["user"]["contributionsCollection"][
-        "commitContributionsByRepository"
-    ]
-    contributions_by_language: dict[str, dict[str, Any]] = {
-        entry["language"]: dict(entry) for entry in CS61B_LANGUAGE_SEED
-    }
-    for repository in repositories:
-        primary_language = repository["repository"]["primaryLanguage"]
-        if not primary_language:
-            continue
-        language = primary_language["name"]
-        contributions = repository["contributions"]["totalCount"]
-        if language in contributions_by_language:
-            contributions_by_language[language]["contributions"] += contributions
-        else:
-            contributions_by_language[language] = {
-                "language": language,
-                "color": primary_language["color"] or fallback_color(language),
-                "contributions": contributions,
+
+REPOSITORY_QUERY = """
+    query($login: String!, $cursor: String) {
+      user(login: $login) {
+        repositories(
+          first: 100
+          after: $cursor
+          ownerAffiliations: [OWNER]
+          isFork: false
+          orderBy: {field: PUSHED_AT, direction: DESC}
+        ) {
+          pageInfo { hasNextPage endCursor }
+          nodes {
+            nameWithOwner
+            languages(first: 100, orderBy: {field: SIZE, direction: DESC}) {
+              edges { size node { name color } }
             }
+          }
+        }
+      }
+    }
+"""
 
-    return sorted(
-        contributions_by_language.values(),
-        key=lambda language: (-language["contributions"], language["language"]),
-    )
+
+def fetch_languages(token: str, username: str) -> list[dict[str, Any]]:
+    """Sum GitHub Linguist byte counts across owned, non-fork repositories.
+
+    This is what GitHub's own repository language bar and github-readme-stats'
+    "most used languages" use: bytes per language, not commit counts.
+    """
+    sizes: dict[str, dict[str, Any]] = {}
+    repositories: list[str] = []
+    cursor: str | None = None
+    for _ in range(10):
+        data = graphql(
+            token,
+            REPOSITORY_QUERY,
+            {"login": username, "cursor": cursor},
+        )
+        connection = data["user"]["repositories"]
+        for repository in connection["nodes"]:
+            repositories.append(repository["nameWithOwner"])
+            for edge in repository["languages"]["edges"]:
+                name = edge["node"]["name"]
+                entry = sizes.setdefault(
+                    name,
+                    {
+                        "language": name,
+                        "color": edge["node"]["color"] or fallback_color(name),
+                        "size": 0,
+                    },
+                )
+                entry["size"] += edge["size"]
+        if not connection["pageInfo"]["hasNextPage"]:
+            break
+        cursor = connection["pageInfo"]["endCursor"]
+
+    print(f"counted {len(repositories)} owned repositories")
+    return sorted(sizes.values(), key=lambda item: (-item["size"], item["language"]))
 
 
 def format_number(number: float) -> str:
@@ -241,10 +249,10 @@ def rebuild_language_pie(svg_path: Path, languages: list[dict[str, Any]]) -> Non
         )
 
     pie_group = add(chart, "g", transform="translate(130, 130)")
-    total = sum(language["contributions"] for language in languages)
+    total = sum(language["size"] for language in languages)
     angle = 0.0
     for index, language in enumerate(languages):
-        end = angle + math.tau * language["contributions"] / total
+        end = angle + math.tau * language["size"] / total
         path = add(
             pie_group,
             "path",
@@ -253,7 +261,8 @@ def rebuild_language_pie(svg_path: Path, languages: list[dict[str, Any]]) -> Non
             **{"class": "stroke-bg", "stroke-width": "2px"},
         )
         title = add(path, "title")
-        title.text = f"{language['language']} {language['contributions']}"
+        share = 100.0 * language["size"] / total
+        title.text = f"{language['language']} {share:.1f}%"
         add(
             path,
             "animate",
@@ -265,6 +274,31 @@ def rebuild_language_pie(svg_path: Path, languages: list[dict[str, Any]]) -> Non
         angle = end
 
     tree.write(svg_path, encoding="unicode", xml_declaration=False)
+
+
+def report(languages: list[dict[str, Any]]) -> None:
+    total = sum(language["size"] for language in languages) or 1
+    print(f"{'language':22s} {'bytes':>12s} {'share':>8s}")
+    for language in languages:
+        name = language["language"]
+        flag = "  (excluded)" if name in EXCLUDED_LANGUAGES else ""
+        share = 100.0 * language["size"] / total
+        print(f"{name:22s} {language['size']:12,d} {share:7.2f}%{flag}")
+
+
+def top_languages(languages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    kept = filter_languages(languages)
+    if len(kept) <= TOP_LANGUAGES:
+        return kept
+    head = kept[: TOP_LANGUAGES - 1]
+    tail = kept[TOP_LANGUAGES - 1 :]
+    return head + [
+        {
+            "language": "Other",
+            "color": "#808080",
+            "size": sum(language["size"] for language in tail),
+        }
+    ]
 
 
 def main() -> None:
@@ -282,7 +316,8 @@ def main() -> None:
             raise RuntimeError("GITHUB_TOKEN and USERNAME are required")
         languages = fetch_languages(token, username)
 
-    languages = filter_languages(languages)
+    report(languages)
+    languages = top_languages(languages)
     svg_paths = sorted(args.profile_dir.glob("*.svg"))
     if not svg_paths:
         raise RuntimeError(f"No SVG files found under {args.profile_dir}")

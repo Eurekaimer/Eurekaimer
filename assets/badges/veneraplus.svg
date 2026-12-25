@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="179" height="20" role="img" aria-label="VeneraPlus: manga reader">
+  <title>VeneraPlus: manga reader</title>
+  <g shape-rendering="crispEdges">
+    <rect width="90" height="20" fill="#555"/>
+    <rect x="90" width="89" height="20" fill="#000000"/>
+  </g>
+  <g transform="translate(5, 3) scale(0.583333)">
+    <g transform="translate(-7.057 -7.578) scale(0.030394)"><path fill="#ffffff" d="M378,363c5,15,15,30,22,45c17,31,33,61,49,92c51,100,103,200,154,300c5,12,8,24,22,25c4,0,9-1,13-3c16-9,34-52,31-70c-3-12-12-25-18-36c-12-25-25-50-37-75c-32-64-63-128-96-191c-8-17-17-33-25-50c-7-12-12-24-21-35c-14-17-31-26-53-26c-17,0-43-1-41,24Z M677,705c16,1,20-9,27-22c38-73,79-145,119-218c11-21,23-43,35-64c6-11,13-23,19-34c4-10-2-20-10-25c-7-3-15-3-22-3c-21,0-37,2-53,16c-17,15-29,46-40,65c-25,47-50,94-75,140c-9,16-34,57-36,72c-1,4-1,9,1,14c3,10,22,47,27,54c2,2,5,4,8,5Z m328-342c-8-23-37-31-58-19c-22,12-31,37-42,58c-28,50-56,100-84,151c-43,80-87,160-132,240c-12,21-26,58-48,68c-20,9-47,3-59-15c-8-12-14-26-20-39c-15-28-29-57-44-85c-43-84-85-167-130-249c-13-24-25-47-37-70c-10-18-19-39-34-53c-11-10-25-14-40-11c-16,4-29,17-29,34c0,14,25,51,33,66c37,67,75,134,110,202c33,64,65,128,98,191c16,30,29,64,54,87c46,41,115,41,160-1c17-15,27-36,38-55c10-20,21-39,31-58c41-77,83-152,124-228c27-50,55-99,83-148c9-17,31-45,26-66Z"/></g>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
+    <text x="535" y="140" transform="scale(.1)" fill="#fff" textLength="630">VeneraPlus</text>
+    <text x="1345" y="140" transform="scale(.1)" fill="#fff" textLength="790">manga reader</text>
+  </g>
+</svg>

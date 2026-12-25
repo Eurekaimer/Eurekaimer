@@ -23,8 +23,8 @@ class ExpandLanguagePieTest(unittest.TestCase):
 </svg>
 """
         languages = [
-            {"language": "Python", "color": "#3572A5", "contributions": 8},
-            {"language": "Rust", "color": "#dea584", "contributions": 2},
+            {"language": "Python", "color": "#3572A5", "size": 8},
+            {"language": "Rust", "color": "#dea584", "size": 2},
         ]
 
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -44,7 +44,7 @@ class ExpandLanguagePieTest(unittest.TestCase):
             if element.text
         ]
         self.assertEqual(labels, ["Python", "Rust"])
-        self.assertEqual(titles, ["Python 8", "Rust 2"])
+        self.assertEqual(titles, ["Python 80.0%", "Rust 20.0%"])
         self.assertNotIn("other", labels)
 
     def test_donut_path_supports_a_single_language(self) -> None:
@@ -54,14 +54,15 @@ class ExpandLanguagePieTest(unittest.TestCase):
 
     def test_filter_languages_excludes_blog_languages(self) -> None:
         languages = [
-            {"language": "Astro", "color": "#ff5a03", "contributions": 120},
-            {"language": "CSS", "color": "#663399", "contributions": 100},
-            {"language": "Markdown", "color": "#083fa1", "contributions": 30},
-            {"language": "Python", "color": "#3572A5", "contributions": 8},
+            {"language": "Astro", "color": "#ff5a03", "size": 120},
+            {"language": "CSS", "color": "#663399", "size": 100},
+            {"language": "HTML", "color": "#e34c26", "size": 90},
+            {"language": "Markdown", "color": "#083fa1", "size": 30},
+            {"language": "Python", "color": "#3572A5", "size": 8},
         ]
         self.assertEqual(
             SCRIPT.filter_languages(languages),
-            [{"language": "Python", "color": "#3572A5", "contributions": 8}],
+            [{"language": "Python", "color": "#3572A5", "size": 8}],
         )
 
 

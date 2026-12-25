@@ -17,6 +17,11 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT_DIR = REPO_ROOT / "assets" / "badges"
 DEFAULT_ICONS_PATH = Path(__file__).resolve().parent / "badge_icons.json"
 DEFAULT_README_PATH = REPO_ROOT / "README.md"
+ICON_URL_TEMPLATES = (
+    "https://cdn.simpleicons.org/{slug}",
+    "https://raw.githubusercontent.com/simple-icons/simple-icons/develop/icons/{slug}.svg",
+    "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/{slug}.svg",
+)
 
 BADGE_HEIGHT = 20
 LABEL_BG = "#555"
@@ -143,24 +148,39 @@ class BadgeSpec:
 
 
 @dataclass(frozen=True)
-class ToolboxCategory:
+class ToolboxGroup:
     name: str
     badges: tuple[BadgeSpec, ...]
+
+
+@dataclass(frozen=True)
+class ToolboxCategory:
+    name: str
+    badges: tuple[BadgeSpec, ...] = ()
+    groups: tuple[ToolboxGroup, ...] = ()
+
+    def all_badges(self) -> tuple[BadgeSpec, ...]:
+        if self.groups:
+            return tuple(badge for group in self.groups for badge in group.badges)
+        return self.badges
 
 
 TOOLBOX: tuple[ToolboxCategory, ...] = (
     ToolboxCategory(
         "OS",
         (
+            BadgeSpec("archlinux", "Arch", "laptop", "1793D1", "Arch Linux laptop badge", logo="archlinux"),
+            BadgeSpec("gentoo", "Gentoo", "laptop", "54487A", "Gentoo laptop badge", logo="gentoo"),
             BadgeSpec("cachyos-laptop", "CachyOS", "laptop", "00AA88", "CachyOS laptop badge", logo="cachyos"),
             BadgeSpec("cachyos-desktop", "CachyOS", "desktop", "00AA88", "CachyOS desktop badge", logo="cachyos"),
-            BadgeSpec("ubuntu", "Ubuntu", "AI dev", "E95420", "Ubuntu badge", logo="ubuntu"),
+            BadgeSpec("debian", "Debian", "server", "A81D33", "Debian server badge", logo="debian"),
+            BadgeSpec("ubuntu", "Ubuntu", "dev", "E95420", "Ubuntu dev badge", logo="ubuntu"),
         ),
     ),
     ToolboxCategory(
         "Desktop Stack",
         (
-            BadgeSpec("niri", "niri", "Wayland compositor", "D55C44", "niri badge", href="https://github.com/YaLTeR/niri"),
+            BadgeSpec("niri", "niri", "Wayland compositor", "D55C44", "niri badge", logo="niri", href="https://github.com/YaLTeR/niri"),
             BadgeSpec("noctalia", "noctalia", "Wayland shell", "5A6788", "noctalia badge", href="https://github.com/noctalia-dev/noctalia-shell"),
             BadgeSpec("zen", "Zen", "browser", "2F7D8C", "Zen browser badge", logo="zenbrowser", href="https://github.com/zen-browser/desktop"),
         ),
@@ -175,10 +195,65 @@ TOOLBOX: tuple[ToolboxCategory, ...] = (
         ),
     ),
     ToolboxCategory(
-        "IDE",
+        "Writing",
         (
-            BadgeSpec("zed", "Zed", "code editor", "084CCF", "Zed badge", logo="zedindustries"),
-            BadgeSpec("intellij-idea", "IntelliJ IDEA", "IDE", "000000", "IntelliJ IDEA badge", logo="intellijidea"),
+            BadgeSpec("typst", "Typst", "typesetting", "239DAD", "Typst badge", logo="typst", href="https://typst.app/"),
+            BadgeSpec("latex", "LaTeX", "typesetting", "008080", "LaTeX badge", logo="latex", href="https://www.latex-project.org/"),
+            BadgeSpec("typora", "Typora", "Markdown editor", "4BADE8", "Typora badge", href="https://typora.io/"),
+            BadgeSpec("obsidian", "Obsidian", "knowledge base", "7C3AED", "Obsidian badge", logo="obsidian", href="https://obsidian.md/"),
+        ),
+    ),
+    ToolboxCategory(
+        "Development",
+        groups=(
+            ToolboxGroup(
+                "IDE / ADE",
+                (
+                    BadgeSpec("zed", "Zed", "code editor", "084CCF", "Zed badge", logo="zedindustries", href="https://zed.dev/"),
+                    BadgeSpec("intellij-idea", "IntelliJ IDEA", "Java IDE", "000000", "IntelliJ IDEA badge", logo="intellijidea", href="https://www.jetbrains.com/idea/"),
+                    BadgeSpec("orca", "Orca", "agent workspace", "0284C7", "Orca badge", href="https://github.com/stablyai/orca"),
+                ),
+            ),
+            ToolboxGroup(
+                "Editors",
+                (
+                    BadgeSpec("neovim", "Neovim", "terminal editor", "57A143", "Neovim badge", logo="neovim", href="https://neovim.io/"),
+                    BadgeSpec("emacs", "Emacs", "editor and OS", "7F5AB6", "Emacs badge", logo="gnuemacs", href="https://www.gnu.org/software/emacs/"),
+                ),
+            ),
+            ToolboxGroup(
+                "Version Control",
+                (
+                    BadgeSpec("git", "Git", "version control", "F05032", "Git badge", logo="git", href="https://git-scm.com/"),
+                    BadgeSpec("lazygit", "lazygit", "Git TUI", "3E8E5A", "lazygit badge", href="https://github.com/jesseduffield/lazygit"),
+                ),
+            ),
+            ToolboxGroup(
+                "Containers",
+                (
+                    BadgeSpec("docker", "Docker", "reproducible envs", "2496ED", "Docker badge", logo="docker", href="https://www.docker.com/"),
+                ),
+            ),
+            ToolboxGroup(
+                "Package Managers",
+                (
+                    BadgeSpec("uv", "uv", "Python package manager", "DE5FE9", "uv badge", logo="uv", href="https://docs.astral.sh/uv/"),
+                ),
+            ),
+        ),
+    ),
+    ToolboxCategory(
+        "Utilities",
+        (
+            BadgeSpec("yazi", "yazi", "TUI file manager", "F59E0B", "yazi badge", href="https://github.com/sxyazi/yazi"),
+            BadgeSpec("qbittorrent", "qBittorrent", "BitTorrent client", "2F67BA", "qBittorrent badge", logo="qbittorrent", href="https://www.qbittorrent.org/"),
+        ),
+    ),
+    ToolboxCategory(
+        "Media",
+        (
+            BadgeSpec("mpv", "mpv", "video player", "691F69", "mpv badge", logo="mpv", href="https://mpv.io/"),
+            BadgeSpec("satty", "Satty", "screenshot annotation", "15B788", "Satty badge", href="https://github.com/gabm/Satty"),
         ),
     ),
     ToolboxCategory(
@@ -187,28 +262,14 @@ TOOLBOX: tuple[ToolboxCategory, ...] = (
             BadgeSpec("command-code", "Command Code", "Coding plan", "8E6AC8", "Command Code badge", href="https://commandcode.ai/"),
             BadgeSpec("oh-my-pi", "Oh My Pi", "agent harness", "E87722", "Oh My Pi badge", href="https://github.com/can1357/oh-my-pi"),
             BadgeSpec("pi", "pi", "Oh My Pi native agent", "D97706", "pi badge", href="https://github.com/can1357/oh-my-pi"),
-            BadgeSpec("orca", "Orca", "agent workspace", "0284C7", "Orca badge", href="https://github.com/stablyai/orca"),
-        ),
-    ),
-    ToolboxCategory(
-        "Tools",
-        (
-            BadgeSpec("git", "Git", "version control", "F05032", "Git badge", logo="git"),
-            BadgeSpec("uv", "uv", "Python package manager", "DE5FE9", "uv badge", logo="uv"),
-            BadgeSpec("docker", "Docker", "reproducible envs", "2496ED", "Docker badge", logo="docker"),
-            BadgeSpec("neovim", "Neovim", "text editor", "57A143", "Neovim badge", logo="neovim"),
-            BadgeSpec("emacs", "Emacs", "extensible editor", "7F5AB6", "Emacs badge", logo="gnuemacs"),
-            BadgeSpec("typora", "Typora", "Markdown editor", "4BADE8", "Typora badge"),
-            BadgeSpec("obsidian", "Obsidian", "knowledge base", "7C3AED", "Obsidian badge", logo="obsidian"),
-            BadgeSpec("yazi", "yazi", "file manager", "F59E0B", "yazi badge"),
-            BadgeSpec("qbittorrent", "qBittorrent", "BitTorrent client", "2F67BA", "qBittorrent badge", logo="qbittorrent"),
         ),
     ),
     ToolboxCategory(
         "AI",
         (
             BadgeSpec("deepseek", "DeepSeek", "LLM", "4D6BFE", "DeepSeek badge", logo="deepseek", href="https://chat.deepseek.com/"),
-            BadgeSpec("chatgpt", "ChatGPT", "AI assistant", "10A37F", "ChatGPT badge", href="https://chatgpt.com/"),
+            BadgeSpec("chatgpt", "ChatGPT", "LLM", "10A37F", "ChatGPT badge", logo="openai", href="https://chatgpt.com/"),
+            BadgeSpec("gemini", "Gemini", "LLM", "8E75B2", "Gemini badge", logo="googlegemini", href="https://gemini.google.com/"),
         ),
     ),
     ToolboxCategory(
@@ -217,6 +278,7 @@ TOOLBOX: tuple[ToolboxCategory, ...] = (
             BadgeSpec("probability", "Probability", "theory", "4B8BBE", "Probability theory badge"),
             BadgeSpec("distributed", "Distributed", "computing", "00A98F", "Distributed computing badge"),
             BadgeSpec("deep-learning", "Deep Learning", "neural networks", "6C5CE7", "Deep Learning badge"),
+            BadgeSpec("tts", "TTS", "text to speech", "D97742", "Text to speech badge"),
         ),
     ),
     ToolboxCategory(
@@ -238,26 +300,49 @@ TOOLBOX: tuple[ToolboxCategory, ...] = (
     ),
     ToolboxCategory(
         "Reader",
-        (
-            BadgeSpec("lektra", "lektra", "PDF reader (dev)", "81A1C1", "lektra badge", href="https://github.com/dheerajshenoy/lektra"),
-            BadgeSpec("sioyek", "sioyek", "PDF reader", "5E81AC", "sioyek badge", href="https://github.com/ahrm/sioyek"),
-            BadgeSpec("zathura", "zathura", "PDF reader", "4C566A", "zathura badge", href="https://github.com/pwmt/zathura"),
-            BadgeSpec("foliate", "foliate", "ePub reader", "D97706", "foliate badge", href="https://github.com/johnfactotum/foliate"),
-            BadgeSpec("readest", "readest", "eBook reader", "2563EB", "readest badge", href="https://github.com/readest/readest"),
-            BadgeSpec("koreader", "KOReader", "eBook reader", "6B7280", "KOReader badge", href="https://github.com/koreader/koreader"),
+        groups=(
+            ToolboxGroup(
+                "Documents",
+                (
+                    BadgeSpec("lektra", "lektra", "PDF reader (dev)", "81A1C1", "lektra badge", href="https://github.com/dheerajshenoy/lektra"),
+                    BadgeSpec("sioyek", "sioyek", "PDF reader", "5E81AC", "sioyek badge", href="https://github.com/ahrm/sioyek"),
+                    BadgeSpec("zathura", "zathura", "PDF reader", "4C566A", "zathura badge", href="https://github.com/pwmt/zathura"),
+                ),
+            ),
+            ToolboxGroup(
+                "eBooks",
+                (
+                    BadgeSpec("yohaku", "Yohaku", "my e-book reader", "38495E", "Yohaku badge", href="https://github.com/Eurekaimer/Yohaku"),
+                    BadgeSpec("koreader", "KOReader", "eBook reader", "00A89C", "KOReader badge", logo="koreader", href="https://github.com/koreader/koreader"),
+                ),
+            ),
+            ToolboxGroup(
+                "Comics",
+                (
+                    BadgeSpec("veneraplus", "VeneraPlus", "manga reader", "000000", "VeneraPlus badge", logo="veneraplus", href="https://github.com/Venera-Works/Venera-Plus"),
+                ),
+            ),
+            ToolboxGroup(
+                "Feeds",
+                (
+                    BadgeSpec("miniflux", "Miniflux", "RSS reader", "000000", "Miniflux badge", logo="miniflux", href="https://miniflux.app/"),
+                ),
+            ),
         ),
     ),
     ToolboxCategory(
         "Games",
         (
             BadgeSpec("slay-the-spire", "Slay the Spire", "card climber", "BB3131", "Slay the Spire badge"),
+            BadgeSpec("slay-the-spire-2", "Slay the Spire 2", "deckbuilder", "C0392B", "Slay the Spire 2 badge"),
             BadgeSpec("counter-strike-2", "Counter-Strike 2", "tactical FPS", "000000", "Counter-Strike 2 badge", logo="counterstrike"),
             BadgeSpec("galgame", "galgame", "visual novels", "F06292", "galgame badge"),
         ),
     ),
     ToolboxCategory(
-        "Oshi",
+        "Beloved",
         (
+            BadgeSpec("kh", "kh", "RPS", "A66DD4", "kh badge"),
             BadgeSpec("yuri", "Yuri", "enthusiast", "FF69B4", "Yuri enthusiast badge"),
             BadgeSpec("touhou-hifuu", "東方Project", "秘封倶楽部が好き", "8E6AC8", "Touhou Project Hifuu Club badge"),
             BadgeSpec("komari-chika", "負けヒロイン", "小鞠知花推し", "F08AB3", "Chika Komari badge"),
@@ -308,11 +393,29 @@ def measure_text(text: str) -> tuple[float, bool]:
     return float(rounded), ascii_only
 
 
-def render_badge_svg(spec: BadgeSpec, icon_path: str | None = None) -> str:
+def render_logo(icon: str | dict[str, object], color: str) -> str:
+    """Render one icon inside the badge's 24x24 logo box.
+
+    String icons are Simple Icons paths drawn on a 24x24 canvas; mappings carry
+    their own ``view_box`` plus inline ``body`` markup where ``{color}`` is the
+    tinted fill/stroke.
+    """
+    if isinstance(icon, str):
+        return f'<path fill="{color}" d="{escape(icon)}"/>'
+
+    x, y, w, h = (float(value) for value in str(icon.get("view_box", "0 0 24 24")).split())
+    scale = 24.0 / max(w, h)
+    offset_x = (24.0 - w * scale) / 2.0 - x * scale
+    offset_y = (24.0 - h * scale) / 2.0 - y * scale
+    body = str(icon["body"]).replace("{color}", color)
+    return f'<g transform="translate({offset_x:.3f} {offset_y:.3f}) scale({scale:.6f})">{body}</g>'
+
+
+def render_badge_svg(spec: BadgeSpec, icon_path: str | dict[str, object] | None = None) -> str:
     label_text_w, label_ascii = measure_text(spec.label)
     msg_text_w, msg_ascii = measure_text(spec.message)
 
-    has_logo = bool(icon_path)
+    has_logo = icon_path is not None
     logo_space = (LOGO_SIZE + LOGO_PADDING) if has_logo else 0
 
     left_width = int(label_text_w) + HORIZONTAL_PADDING * 2 + logo_space
@@ -331,11 +434,11 @@ def render_badge_svg(spec: BadgeSpec, icon_path: str | None = None) -> str:
     msg_escaped = escape(spec.message)
 
     logo_element = ""
-    if has_logo and icon_path:
+    if has_logo and icon_path is not None:
         scale = LOGO_SIZE / 24.0
         logo_element = (
             f'  <g transform="translate({HORIZONTAL_PADDING}, 3) scale({scale:.6f})">\n'
-            f'    <path fill="{logo_fill}" d="{escape(icon_path)}"/>\n'
+            f"    {render_logo(icon_path, logo_fill)}\n"
             f"  </g>\n"
         )
 
@@ -358,28 +461,33 @@ def render_badge_svg(spec: BadgeSpec, icon_path: str | None = None) -> str:
     )
 
 
-def load_icons(icons_path: Path) -> dict[str, str]:
+def load_icons(icons_path: Path) -> dict[str, str | dict[str, object]]:
     if not icons_path.exists():
         return {}
     return json.loads(icons_path.read_text(encoding="utf-8"))
 
 
-def fetch_missing_icons(icons_path: Path) -> dict[str, str]:
+def fetch_missing_icons(icons_path: Path) -> dict[str, str | dict[str, object]]:
     icons = load_icons(icons_path)
-    needed = sorted({badge.logo for cat in TOOLBOX for badge in cat.badges if badge.logo})
+    needed = sorted({badge.logo for cat in TOOLBOX for badge in cat.all_badges() if badge.logo})
     missing = [slug for slug in needed if slug not in icons]
     if not missing:
         return icons
 
     path_re = re.compile(r'<path[^>]*\bd="([^"]+)"')
     for slug in missing:
-        url = f"https://cdn.simpleicons.org/{slug}"
-        req = Request(url, headers={"User-Agent": "Eurekaimer-Badge-Generator/1.0"})
-        try:
-            with urlopen(req, timeout=15) as resp:
-                svg_text = resp.read().decode("utf-8")
-        except URLError as exc:
-            raise RuntimeError(f"Failed to fetch Simple Icons SVG for '{slug}': {exc}") from exc
+        svg_text = ""
+        for template in ICON_URL_TEMPLATES:
+            url = template.format(slug=slug)
+            req = Request(url, headers={"User-Agent": "Eurekaimer-Badge-Generator/1.0"})
+            try:
+                with urlopen(req, timeout=15) as resp:
+                    svg_text = resp.read().decode("utf-8")
+                break
+            except URLError:
+                continue
+        if not svg_text:
+            raise RuntimeError(f"Failed to fetch Simple Icons SVG for '{slug}'")
         match = path_re.search(svg_text)
         if not match:
             raise RuntimeError(f"No <path d='...'> found in Simple Icons SVG for '{slug}'")
@@ -392,34 +500,68 @@ def fetch_missing_icons(icons_path: Path) -> dict[str, str]:
     return icons
 
 
-def render_toolbox_markdown(badge_dir_rel: str = "./assets/badges") -> str:
-    lines = [
-        "| Category | Badges |",
-        "| :---: | :---: |",
-    ]
-    for category in TOOLBOX:
-        rendered_items: list[str] = []
-        for badge in category.badges:
-            img = f'<img src="{badge_dir_rel}/{badge.slug}.svg" alt="{badge.alt}">'
-            if badge.href:
-                rendered_items.append(f'<a href="{badge.href}">{img}</a>')
-            else:
-                rendered_items.append(img)
-        lines.append(f"| **{category.name}** | {' '.join(rendered_items)} |")
+def render_badge_markup(badge: BadgeSpec, badge_dir_rel: str) -> str:
+    img = f'<img src="{badge_dir_rel}/{badge.slug}.svg" alt="{badge.alt}">'
+    return f'<a href="{badge.href}">{img}</a>' if badge.href else img
+
+
+
+
+def badge_pixel_width(badge: BadgeSpec) -> int:
+    """Width of the generated SVG in CSS pixels, mirroring render_badge_svg."""
+    label_width, _ = measure_text(badge.label)
+    message_width, _ = measure_text(badge.message)
+    logo_space = (LOGO_SIZE + LOGO_PADDING) if badge.logo else 0
+    left = int(label_width) + HORIZONTAL_PADDING * 2 + logo_space
+    right = int(message_width) + HORIZONTAL_PADDING * 2
+    return left + right
+
+
+def display_width(text: str) -> int:
+    """Monospace columns a label occupies (East Asian wide glyphs take two)."""
+    return sum(2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1 for ch in text)
+
+
+def toolbox_tree_rows() -> list[tuple[str, str, tuple[BadgeSpec, ...]]]:
+    """Flatten TOOLBOX into (tree prefix, label, badges) rows."""
+    rows: list[tuple[str, str, tuple[BadgeSpec, ...]]] = []
+    last = len(TOOLBOX) - 1
+    for index, category in enumerate(TOOLBOX):
+        connector = "└── " if index == last else "├── "
+        rows.append((connector, category.name, category.badges))
+        if not category.groups:
+            continue
+        child_base = "    " if index == last else "│   "
+        group_last = len(category.groups) - 1
+        for group_index, group in enumerate(category.groups):
+            group_connector = "└── " if group_index == group_last else "├── "
+            rows.append((child_base + group_connector, group.name, group.badges))
+    return rows
+
+
+def render_toolbox_tree(badge_dir_rel: str = "./assets/badges") -> str:
+    """One chain per row: `├── OS ── <badge> ── <badge> ── …`."""
+    connector = "<samp>&nbsp;──&nbsp;</samp>"
+    lines = ["<div>"]
+    for prefix, label, badges in toolbox_tree_rows():
+        head = escape(prefix + label).replace(" ", "&nbsp;")
+        if not badges:
+            lines.append(f"<div><samp>{head}</samp></div>")
+            continue
+        cells = connector.join(render_badge_markup(badge, badge_dir_rel) for badge in badges)
+        lines.append(f"<div><samp>{head}&nbsp;──&nbsp;</samp>{cells}</div>")
+    lines.append("</div>")
     return "\n".join(lines)
 
 
 def update_readme_toolbox(readme_path: Path, badge_dir_rel: str = "./assets/badges") -> bool:
     content = readme_path.read_text(encoding="utf-8")
-    pattern = re.compile(
-        r"(## My toolbox\n\n)(\| Category \| Badges \|\n\| :---: \| :---: \|\n(?:\| \*\*[^\n]+\n)+)",
-        re.MULTILINE,
-    )
+    pattern = re.compile(r"(## My toolbox\n\n)(<div>\n.*?\n</div>)", re.DOTALL)
     match = pattern.search(content)
     if not match:
         raise RuntimeError(f"Could not find '## My toolbox' table in {readme_path}")
 
-    new_table = render_toolbox_markdown(badge_dir_rel) + "\n"
+    new_table = render_toolbox_tree(badge_dir_rel) + "\n"
     updated = content[: match.start(2)] + new_table + content[match.end(2) :]
     if updated == content:
         return False
@@ -439,7 +581,7 @@ def generate_all_badges(
     expected_files: set[str] = set()
     written: list[Path] = []
     for category in TOOLBOX:
-        for badge in category.badges:
+        for badge in category.all_badges():
             filename = f"{badge.slug}.svg"
             expected_files.add(filename)
             icon_path = icons.get(badge.logo) if badge.logo else None
