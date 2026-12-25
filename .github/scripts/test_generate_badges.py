@@ -40,7 +40,8 @@ class GenerateBadgesTests(unittest.TestCase):
         for prefix, label, badges in rows:
             self.assertTrue(label)
         self.assertIn("└──&nbsp;", tree)
-        self.assertNotIn("<br>", tree)
+        self.assertIn("<br><samp>│", tree)
+        self.assertNotIn("<br><img", tree)
         self.assertNotIn("<table", tree)
 
     def test_badge_pixel_width_matches_generated_svg(self) -> None:

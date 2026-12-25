@@ -548,8 +548,26 @@ def render_toolbox_tree(badge_dir_rel: str = "./assets/badges") -> str:
         if not badges:
             lines.append(f"<div><samp>{head}</samp></div>")
             continue
-        cells = connector.join(render_badge_markup(badge, badge_dir_rel) for badge in badges)
-        lines.append(f"<div><samp>{head}&nbsp;──&nbsp;</samp>{cells}</div>")
+        columns = display_width(prefix + label) + 4
+        # Preserve the ancestor branches on continuation lines.
+        continuation = prefix[:-4] + ("│   " if prefix[-4] == "├" else "    ")
+        continuation += " " * (columns - display_width(continuation))
+        indent = escape(continuation).replace(" ", "&nbsp;")
+        budget = max(200, 700 - columns * 10)
+        parts = [f"<div><samp>{head}&nbsp;──&nbsp;</samp>"]
+        used = 0
+        for index, badge in enumerate(badges):
+            width = badge_pixel_width(badge)
+            if index:
+                parts.append(connector)
+                if used + 40 + width > budget:
+                    parts.append(f"<br><samp>{indent}</samp>")
+                    used = 0
+                else:
+                    used += 40
+            parts.append(render_badge_markup(badge, badge_dir_rel))
+            used += width
+        lines.append("".join(parts) + "</div>")
     lines.append("</div>")
     return "\n".join(lines)
 
